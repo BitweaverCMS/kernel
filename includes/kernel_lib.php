@@ -575,7 +575,7 @@ function tra( $pString ) {
  */
 function unlink_r( $pPath, $pFollowLinks = FALSE ) {
 	if( !empty( $pPath ) && is_dir( $pPath ) ) {
-		if( $dir = opendir( $pPath ) ) {
+		if( $dir = @opendir( $pPath ) ) {
 			while( FALSE !== ( $entry = readdir( $dir ) ) ) {
 				if( is_file( "$pPath/$entry" ) || ( !$pFollowLinks && is_link( "$pPath/$entry" ) ) ) {
 					@unlink( "$pPath/$entry" );
@@ -585,8 +585,12 @@ function unlink_r( $pPath, $pFollowLinks = FALSE ) {
 			}
 			closedir( $dir ) ;
 		}
-		return @rmdir( $pPath );
+		if( @rmdir( $pPath ) ) {
+			return TRUE;
+		}
+		clearstatcache( TRUE, $pPath );
 	}
+	return !empty( $pPath ) && !file_exists( $pPath ) && !is_link( $pPath );
 }
 
 /**

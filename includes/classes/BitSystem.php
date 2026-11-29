@@ -485,9 +485,9 @@ class BitSystem extends BitSingleton {
 		$this->outputHeader();
 
 		if( is_array( $pOutput ) ) {
-			foreach( $pOutput as $out ) {
-				print "$out\n";
-			}
+			array_walk_recursive( $pOutput, static function( $line ) {
+				print "$line\n";
+			} );
 		} else {
 			print $pOutput;
 		}

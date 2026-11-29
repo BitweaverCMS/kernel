@@ -119,7 +119,9 @@ or concatenate request values into SQL.
 5. `postDisplay()` completes response work.
 
 `outputJson()` and `outputRaw()` are alternate response paths. Set meaningful
-HTTP status codes and do not emit output before headers.
+HTTP status codes and do not emit output before headers. For an array of
+validation messages, `outputRaw()` prints each leaf on its own line, including
+messages nested under a field name.
 
 `fatalError()` and `fatalPermission()` integrate errors with HTML/AJAX
 presentation. Avoid leaking SQL, paths, credentials, or protected object data.

@@ -1639,15 +1639,21 @@ class BitSystem extends BitSingleton {
 			return $mime;
 		}
 		clearstatcache( TRUE, $pFile );
-		if( is_file( $pFile ) && filesize( $pFile ) ) {
+		if( is_file( $pFile ) && @filesize( $pFile ) ) {
 			if( function_exists( 'finfo_open' ) ) {
 				if( is_windows() && defined( 'PHP_MAGIC_PATH' ) && is_readable( PHP_MAGIC_PATH )) {
 					$finfo = finfo_open( FILEINFO_MIME, PHP_MAGIC_PATH );
 				} else {
 					$finfo = finfo_open( FILEINFO_MIME );
 				}
-				$mime = finfo_file( $finfo, $pFile );
+				$mime = @finfo_file( $finfo, $pFile );
 				finfo_close( $finfo );
+				if( $mime === FALSE ) {
+					clearstatcache( TRUE, $pFile );
+					if( !is_readable( $pFile ) ) {
+						return NULL;
+					}
+				}
 			} else {
 				if( function_enabled( "escapeshellarg" ) && function_enabled( "exec" )) {
 					$mime = exec( trim( 'file -bi ' . escapeshellarg( $pFile )));

@@ -47,7 +47,7 @@ class NotificationLib extends BitBase
             $mid = " ";
             $bindvars=array();
         }
-        $query = "select * from `".BIT_DB_PREFIX."mail_notifications` $mid order by ".$this->mDb->convertSortmode($sort_mode);
+        $query = "select * from `".BIT_DB_PREFIX."mail_notifications` $mid order by ".$this->mDb->convertListSortMode( $sort_mode, array( 'event', 'object', 'email' ), 'event_asc' );
         $query_cant = "select count(*) from `".BIT_DB_PREFIX."mail_notifications` $mid";
         $result = $this->mDb->query($query,$bindvars,$max_records,$offset);
         $cant = $this->mDb->getOne($query_cant,$bindvars);

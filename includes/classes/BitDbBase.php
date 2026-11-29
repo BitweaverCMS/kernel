@@ -789,6 +789,29 @@ class BitDb {
 		}
 	}
 
+	/** Format a list sort using the columns and fallback declared by the owning query. */
+	public function convertListSortMode( &$pSortMode, array $pFields, $pDefault ) {
+		$modes = is_array( $pSortMode ) ? $pSortMode : array( $pSortMode );
+		$resolved = array();
+		foreach( $modes as $mode ) {
+			$field = BitBase::resolveSortMode( $mode, $pFields );
+			if( $field === NULL ) {
+				$resolved = array();
+				break;
+			}
+			$resolved[] = $field;
+		}
+		if( !$resolved ) {
+			$pSortMode = $pDefault;
+			$field = BitBase::resolveSortMode( $pDefault, $pFields );
+			if( $field === NULL ) {
+				throw new LogicException( 'List sort default must be a declared field and direction.' );
+			}
+			return $this->convertSortmode( $field );
+		}
+		return $this->convertSortmode( $resolved );
+	}
+
 	/**
 	 * Converts field sorting abbreviation to SQL - you can pass in a single string or an entire array of sortmodes
 	 *

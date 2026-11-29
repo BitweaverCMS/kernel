@@ -292,6 +292,7 @@ function bit_request_scalarize( &$pHash ) {
 	if( !is_array( $pHash ) ) {
 		return;
 	}
+	unset( $pHash['valid_sort_modes'], $pHash['order_table'] );
 	foreach( $pHash as $key => $value ) {
 		if( isset( $scalarKeys[$key] ) && !is_scalar( $value ) ) {
 			unset( $pHash[$key] );

@@ -44,6 +44,9 @@
   HTML-escaped. `strip_tags( $_REQUEST['page'] )` runs only on a string.
 - `bit_error_handler()` skips the `templates_c` `strpos` when `$errfile` is
   not a string (callers that pass a null file).
+- Pass a query-owned field list and default to `BitDb::convertListSortMode()`
+  when ordering by request input. Bare fields resolve to their declared table.
+  An unsupported field or direction resets the entire sort to the default.
 
 ## Schema changes
 

@@ -606,16 +606,24 @@ abstract class BitBase {
 	 * @return TRUE on success, FALSE on failure
 	 */
 	public static function verifySortMode( $pSortMode, $pValidSortModes ) {
-		if( !empty( $pSortMode ) && is_string( $pSortMode ) && !empty( $pValidSortModes ) && is_array( $pValidSortModes )) {
-			foreach( $pValidSortModes as $mode ) {
-				// we will not check the table - that would just be too complicated...
-				if( preg_match( "/^(\w+\.)?{$mode}_(desc|asc)$/", $pSortMode )) {
-					return TRUE;
-				}
+		return static::resolveSortMode( $pSortMode, $pValidSortModes ) !== NULL;
+	}
+
+	/** Match a public field or its exact qualified name to a query-owned column. */
+	public static function resolveSortMode( $pSortMode, $pFields ) {
+		if( !is_string( $pSortMode ) || !is_array( $pFields ) || !preg_match( '/^([A-Za-z_][A-Za-z0-9_.]*)_(asc|desc)$/D', $pSortMode, $parts ) ) {
+			return NULL;
+		}
+		foreach( $pFields as $alias => $column ) {
+			if( !is_string( $column ) ) {
+				continue;
+			}
+			$name = substr( strrchr( '.'.$column, '.' ), 1 );
+			if( $parts[1] === $name || $parts[1] === $column || $parts[1] === $alias ) {
+				return $column.'_'.$parts[2];
 			}
 		}
-
-		return FALSE;
+		return NULL;
 	}
 
 

@@ -33,6 +33,10 @@ it proves that the server executed a directly requested implementation file.
 ## Application trust boundaries
 
 - Request, cookie, header, upload, webhook, and API data are untrusted.
+  `bit_sanitize_request()` drops `$eq`-style operator keys and array values
+  on scalar parameters (`page[]`, `theme_id[$eq]`) before controllers run.
+  `detoxify()` must recurse by reference so nested GET/POST arrays are
+  actually rewritten.
 - Authentication does not imply authorization.
 - Content-level access can be stricter than a global package permission.
 - Identifiers must be validated before use in SQL, paths, redirects, or object

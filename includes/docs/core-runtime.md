@@ -8,7 +8,8 @@ utility include. Its observed sequence is:
 
 1. Resolve `BIT_ROOT_PATH` and load `config_defaults_inc.php`.
 2. Load the error layer and shared Kernel functions.
-3. Normalize request input and establish runtime defaults.
+3. Normalize request input (`bit_sanitize_request()`, `detoxify()` on GET
+   and POST) and establish runtime defaults.
 4. Load database configuration and create the database abstraction.
 5. Load `BitSystem`; construct the system, Smarty, and Themes objects.
 6. Check installed version/environment state.

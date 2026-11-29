@@ -230,7 +230,7 @@ function bit_error_email ( $pSubject, $pMessage, $pGlobalVars=array() ) {
 function bit_error_handler ( $errno, $errstr, $errfile, $errline, $errcontext=NULL ) {
     // error_reporting() === 0 if code was prepended with @
 	$reportingLevel = error_reporting();
-    if( $reportingLevel !== 0 && !strpos( $errfile, 'templates_c' ) ) {
+    if( $reportingLevel !== 0 && ( !is_string( $errfile ) || strpos( $errfile, 'templates_c' ) === FALSE ) ) {
 		$errType = 'Error';
 		$isReported = TRUE;
         switch ($errno) {

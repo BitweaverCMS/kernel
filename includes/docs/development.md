@@ -36,6 +36,14 @@
   [outbound-mail.md](outbound-mail.md).
 - `BitSystem::verifyMimeType()` returns null when the path is not a
   non-empty string. `clearstatcache()` requires a string filename.
+- `bit_sanitize_request()` runs at setup: drops keys whose names start with
+  `$` (query-operator payloads) and unsets known-scalar keys (`page`,
+  `theme_id`, `sort_mode`, …) when the value is not a scalar. `detoxify()`
+  walks nested arrays by reference and casts leaves to string before
+  `htmlspecialchars` / `urldecode`. POST is script-stripped; GET is still
+  HTML-escaped. `strip_tags( $_REQUEST['page'] )` runs only on a string.
+- `bit_error_handler()` skips the `templates_c` `strpos` when `$errfile` is
+  not a string (callers that pass a null file).
 
 ## Schema changes
 

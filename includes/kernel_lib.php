@@ -224,18 +224,93 @@ function bw_is_writeable( $pPath ) {
 function detoxify( &$pParamHash, $pHtml = FALSE, $pUrldecode = TRUE) {
 	if( !empty( $pParamHash ) && is_array( $pParamHash ) ) {
 		foreach( $pParamHash as $key => $value ) {
-			if( isset( $value ) && is_array( $value ) ) {
-				detoxify( $value, $pHtml, $pUrldecode );
-			} else {
+			if( is_array( $value ) ) {
+				detoxify( $pParamHash[$key], $pHtml, $pUrldecode );
+			} elseif( isset( $value ) ) {
+				$stringValue = is_scalar( $value ) ? (string)$value : '';
 				if( $pHtml ) {
-					$newValue = $pUrldecode ? urldecode( $value ) : $value;
-					$pParamHash[$key] = htmlspecialchars( ( $newValue ), ENT_NOQUOTES );
-				} elseif( preg_match( "/<script[^>]*>/i", urldecode( $value ?? '' ) ) ) {
+					$newValue = $pUrldecode ? urldecode( $stringValue ) : $stringValue;
+					$pParamHash[$key] = htmlspecialchars( $newValue, ENT_NOQUOTES );
+				} elseif( preg_match( "/<script[^>]*>/i", urldecode( $stringValue ) ) ) {
 					unset( $pParamHash[$key] );
 				}
 			}
 		}
 	}
+}
+
+/**
+ * Drop NoSQL-style operator keys ($eq, $gt, ...) from a request bag.
+ * Nested empty arrays left behind are removed.
+ */
+function bit_request_drop_operator_keys( &$pHash ) {
+	if( !is_array( $pHash ) ) {
+		return;
+	}
+	foreach( $pHash as $key => $value ) {
+		if( is_string( $key ) && $key !== '' && $key[0] === '$' ) {
+			unset( $pHash[$key] );
+			continue;
+		}
+		if( is_array( $value ) ) {
+			bit_request_drop_operator_keys( $pHash[$key] );
+			if( $pHash[$key] === array() ) {
+				unset( $pHash[$key] );
+			}
+		}
+	}
+}
+
+/**
+ * Keys that Bitweaver uses as a single string or id. An array payload
+ * (page[], theme_id[$eq]=) is dropped so PHP 8 string functions do not TypeError.
+ */
+function bit_request_scalar_keys() {
+	return array(
+		'page' => TRUE,
+		'sort_mode' => TRUE,
+		'theme_id' => TRUE,
+		'creator' => TRUE,
+		'user_id' => TRUE,
+		'content_id' => TRUE,
+		'login' => TRUE,
+		'PGV_BASE_DIRECTORY' => TRUE,
+		'ratio_id' => TRUE,
+		'lower_price_limit' => TRUE,
+		'upper_price_limit' => TRUE,
+		'status_id' => TRUE,
+		'category_id' => TRUE,
+		'country_id' => TRUE,
+		'zip_code' => TRUE,
+		'oID' => TRUE,
+		'lookup_order_id' => TRUE,
+	);
+}
+
+function bit_request_scalarize( &$pHash ) {
+	$scalarKeys = bit_request_scalar_keys();
+	if( !is_array( $pHash ) ) {
+		return;
+	}
+	foreach( $pHash as $key => $value ) {
+		if( isset( $scalarKeys[$key] ) && !is_scalar( $value ) ) {
+			unset( $pHash[$key] );
+			continue;
+		}
+		if( is_array( $value ) ) {
+			bit_request_scalarize( $pHash[$key] );
+		}
+	}
+}
+
+function bit_sanitize_request() {
+	foreach( array( &$_GET, &$_POST, &$_REQUEST, &$_COOKIE ) as &$bag ) {
+		if( is_array( $bag ) ) {
+			bit_request_drop_operator_keys( $bag );
+			bit_request_scalarize( $bag );
+		}
+	}
+	unset( $bag );
 }
 
 /**

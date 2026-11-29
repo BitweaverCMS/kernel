@@ -16,7 +16,8 @@ $rootDir = dirname( dirname( dirname( __FILE__ ) ) );
 define( 'BIT_ROOT_PATH', empty( $_SERVER['VHOST_DIR'] ) ? $rootDir.'/' : $_SERVER['VHOST_DIR'].'/' );
 
 // immediately die on request to hack our database
-if(( !empty( $_REQUEST['sort_mode'] ) && !is_array( $_REQUEST['sort_mode'] ) && strpos( $_REQUEST['sort_mode'], 'http' ) !== FALSE ) || ( !empty( $_REQUEST['PGV_BASE_DIRECTORY'] ) && strpos( $_REQUEST['PGV_BASE_DIRECTORY'], 'http' ) !== FALSE )) {
+if( ( !empty( $_REQUEST['sort_mode'] ) && is_string( $_REQUEST['sort_mode'] ) && strpos( $_REQUEST['sort_mode'], 'http' ) !== FALSE )
+	|| ( !empty( $_REQUEST['PGV_BASE_DIRECTORY'] ) && is_string( $_REQUEST['PGV_BASE_DIRECTORY'] ) && strpos( $_REQUEST['PGV_BASE_DIRECTORY'], 'http' ) !== FALSE ) ) {
 	die;
 }
 
@@ -34,6 +35,8 @@ require_once( KERNEL_PKG_INCLUDE_PATH.'bit_error_inc.php' );
 require_once( KERNEL_PKG_INCLUDE_PATH.'kernel_lib.php' );
 require_once( KERNEL_PKG_CLASS_PATH.'BitTimer.php' );
 
+bit_sanitize_request();
+
 // set error reporting
 error_reporting( BIT_PHP_ERROR_REPORTING );
 
@@ -45,6 +48,10 @@ if( ini_get( 'safe_mode' ) && ini_get( 'safe_mode_gid' )) {
 if( !empty( $_GET ) && is_array( $_GET ) && empty( $gNoToxify ) ) {
 	detoxify( $_GET, TRUE, FALSE );
 	$_REQUEST = array_merge( $_REQUEST, $_GET );
+}
+if( !empty( $_POST ) && is_array( $_POST ) && empty( $gNoToxify ) ) {
+	detoxify( $_POST, FALSE, FALSE );
+	$_REQUEST = array_merge( $_REQUEST, $_POST );
 }
 
 // Force a global ADODB db object so all classes share the same connection
@@ -191,7 +198,11 @@ if( $gBitSystem->isDatabaseValid() ) {
 		$_SERVER['REQUEST_URI'] = $_SERVER['SCRIPT_NAME'].'/'.$_SERVER['QUERY_STRING'];
 	}
 	if( isset( $_REQUEST['page'] )) {
-		$_REQUEST['page'] = strip_tags( $_REQUEST['page'] );
+		if( !is_string( $_REQUEST['page'] ) ) {
+			unset( $_REQUEST['page'] );
+		} else {
+			$_REQUEST['page'] = strip_tags( $_REQUEST['page'] );
+		}
 	}
 	global $gHideModules;
 	$gBitSmarty->assignByRef( 'gHideModules', $gHideModules );

@@ -254,7 +254,8 @@ if( !defined( 'EXTERNAL_LIBS_PATH' ) ) {
 }
 
 if( !defined( 'TEMP_PKG_PATH' ) ) {
-	define( 'TEMP_PKG_PATH', sys_get_temp_dir().'/php/'.$_SERVER['HTTP_HOST'].'/' );
+	// one temp tree per install, never named after the request's Host header
+	define( 'TEMP_PKG_PATH', sys_get_temp_dir().'/php/'.preg_replace( '/[^A-Za-z0-9_.-]/', '_', basename( rtrim( BIT_ROOT_PATH, '/' ) ) ).'-'.substr( md5( BIT_ROOT_PATH ), 0, 8 ).'/' );
 	if( !file_exists( TEMP_PKG_PATH ) ) {
 		mkdir( TEMP_PKG_PATH, 2775, TRUE );
 	}

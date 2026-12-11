@@ -1747,7 +1747,8 @@ class BitSystem extends BitSingleton {
 	}
 
 	public function getDefaultTempDir() {
-		return sys_get_temp_dir().'/bitweaver/'.$_SERVER['SERVER_NAME'].'/';
+		// keyed on the install, never on a request header
+		return sys_get_temp_dir().'/bitweaver/'.preg_replace( '/[^A-Za-z0-9_.-]/', '_', basename( rtrim( BIT_ROOT_PATH, '/' ) ) ).'-'.substr( md5( BIT_ROOT_PATH ), 0, 8 ).'/';
 	}
 
 	/* Check that everything is set up properly

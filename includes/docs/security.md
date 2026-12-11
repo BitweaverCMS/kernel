@@ -45,6 +45,7 @@ it proves that the server executed a directly requested implementation file.
   templates, responses, logs, or these documents.
 - File operations must use validated storage helpers and must prevent traversal.
 - `admin/index.php?page=<page>` accepts only `[A-Za-z0-9_]` names and includes `<package>/admin/admin_<page>_inc.php` when that file exists; anything else is a 404. A package settings page is added as that file, never as a path in `page`.
+- `TEMP_PKG_PATH` (compiled templates, caches) is named after the install (`basename` of `BIT_ROOT_PATH` plus a hash), never after the request's `Host` header, which a client sets.
 
 ## Package boundary
 

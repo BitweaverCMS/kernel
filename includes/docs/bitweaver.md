@@ -36,7 +36,7 @@ Non-negotiable, every session.
 9. **No `sudo` without per-command confirmation.** State the exact command and its effect, wait, every time, even when the task obviously needs it.
 10. **No new work in a dirty package tree.** `git status` the owning package submodule (not the deployment supermodule) before the first write. Modified, staged, or untracked files that are not this task: stop, report the paths, wait. Ahead of or behind `origin` is not dirty; dirty supermodule pointers alone do not block a clean package.
 11. **Authentication details never go in `includes/docs/`** (any package, Kernel, or `config/`, HTTP denial notwithstanding): no secrets, secret file paths, credential key or env-var names, auth accounts or logins. Public hostnames and DSN shapes (`https://<key>@host/<id>`) are fine. Agent auth lives in `$DEV_ROOT`.
-12. **Public packages stay unforked and vendor-neutral.** `github.com/bitweaver/*` packages are shared by every install. Install behaviour goes in a `config/` include, a `config/themes/<package>/` overlay, a theme, or a private package, never in a public package tree, not even committed locally. Only generic fixes every install should have land in a public package. Public source, comments, docs, and commit messages name no installation brand, hostname, tracker id, or private (unpublished) package; rewrite such a message before `git push`. Detail: agent-reference.md.
+12. **Public packages stay unforked and vendor-neutral.** Public GitHub packages (`github.com/bitweaver/*` or `github.com/BitweaverCMS/*`) are shared by every install. Install behaviour goes in a `config/` include, a `config/themes/<package>/` overlay, a theme, or a private package, never in a public package tree, not even committed locally. Only generic fixes every install should have land in a public package. Public source, comments, docs, and commit messages name no installation brand, hostname, tracker id, or private (unpublished) package; rewrite such a message before `git push`. Detail: agent-reference.md.
 13. **Never assume the live schema;** ask for `\d` or `SHOW TABLES` output. Never skip error handling or ACL checks in proposed code.
 14. **Stay inside `$WORK_ROOT` and `$DEV_ROOT`.**
 
@@ -54,11 +54,11 @@ override this.
   the affected work. Verified independent work may still be committed.
 - After several coherent, verified changes accumulate mid-session, the agent
   may suggest one focused commit message. A suggestion is not permission.
-- Public `github.com/bitweaver/*` commit messages follow rule 12.
+- Public GitHub package commit messages follow rule 12.
 
 ## Project overview
 
-Bitweaver is a modular, object-oriented PHP CMS using Smarty templates and ADOdb (MySQL, PostgreSQL, SQLite, Firebird, Oracle, MS SQL Server, Sybase). Upstream `https://github.com/BitweaverCMS/bitweaver` is a git supermodule; each package is a submodule at `https://github.com/bitweaver/<package>`. Core packages always in scope: **kernel** (database init, package configuration, bootstrap), **liberty** (base content classes: ACL, history, formatting, wiki parsing, HTML scrubbing), **users**, **themes**, **languages**, **util**. Other packages, delete-to-disable, and the new-package checklist: agent-reference.md and `package-documentation-plan.md`.
+Bitweaver is a modular, object-oriented PHP CMS using Smarty templates and ADOdb (MySQL, PostgreSQL, SQLite, Firebird, Oracle, MS SQL Server, Sybase). Upstream `https://github.com/BitweaverCMS/bitweaver` is a git supermodule; each package is a submodule at `https://github.com/bitweaver/<package>`, or at `https://github.com/BitweaverCMS/<package>` once it has moved there (agent-reference.md). Core packages always in scope: **kernel** (database init, package configuration, bootstrap), **liberty** (base content classes: ACL, history, formatting, wiki parsing, HTML scrubbing), **users**, **themes**, **languages**, **util**. Other packages, delete-to-disable, and the new-package checklist: agent-reference.md and `package-documentation-plan.md`.
 
 ## Session startup
 

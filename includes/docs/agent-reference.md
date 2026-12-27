@@ -240,6 +240,12 @@ policy for the commit-message rule.
 - Bitweaver Overview: https://www.bitweaver.org/wiki/Bitweaver+Overview
 - Framework & Package List: https://www.bitweaver.org/wiki/Bitweaver+Framework
 - Supermodule repo: https://github.com/BitweaverCMS/bitweaver
-- Individual package repos: https://github.com/bitweaver/<package>
+- Individual package repos: https://github.com/bitweaver/<package>, or
+  https://github.com/BitweaverCMS/<package> for those moved to that
+  organisation. GitHub redirects a moved repo's old address until a new repo
+  takes the old name. `.gitmodules` holds the current address;
+  `gh api repos/bitweaver/<name> --jq .full_name` names a repo's owner now.
+  A pull does not change a checkout's remote: after `.gitmodules` changes,
+  run `git submodule sync -- <path>` in the deployment root.
 - ADOdb docs: https://adodb.org/dokuwiki/doku.php
 - Smarty docs: https://www.smarty.net/docs/en/

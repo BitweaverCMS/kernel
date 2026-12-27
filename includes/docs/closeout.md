@@ -57,8 +57,9 @@ repository and session scope.
 
 ## Public GitHub
 
-A package that pushes to `github.com/bitweaver/*` must not mention an
-installation's brand, hostnames, tracker ids, or private packages (rule 12).
+A package that pushes to public GitHub (`bitweaver/*` or `BitweaverCMS/*`)
+must not mention an installation's brand, hostnames, tracker ids, or private
+packages (rule 12).
 Rewrite the message before `git push`. Do not push a local public `master`
 that is ahead with unrelated session work because one slice lives there;
 leave other local commits unpushed unless the user names them.
